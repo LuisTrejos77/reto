@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - MILEROTICOS</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <style>
+        main {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 30px;
+            background: #1e1e1e;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff4c00;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cart-items {
+            margin-bottom: 40px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #121212;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .item-info {
+            flex-grow: 1;
+            margin-left: 20px;
+        }
+
+        .item-info h3 {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .item-info p {
+            color: #ff4c00;
+            font-weight: bold;
+        }
+
+        .remove {
+            background: none;
+            border: none;
+            color: #ff4c00;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff4c00;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* === FORMULARIO DE CHECKOUT === */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input, textarea {
+            background: #121212;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #ff4c00;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: #e04300;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aaa;
+            margin-top: 40px;
+        }
+
+        .confirmation {
+            text-align: center;
+            margin-top: 30px;
+            color: #00ff7f;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Checkout - MILEROTICOS</h1>
+</header>
+
+<main>
+    <section class="cart-items"></section>
+
+    <p class="total">Total: $0</p>
+
+    <form id="checkoutForm">
+        <h2>Datos del comprador</h2>
+        <input type="text" id="nombre" placeholder="Nombre completo" required>
+        <input type="email" id="email" placeholder="Correo electrónico" required>
+        <textarea id="direccion" placeholder="Dirección de envío" rows="3" required></textarea>
+        <button type="submit">Finalizar compra</button>
+    </form>
+
+    <p class="confirmation" style="display:none;">✅ ¡Compra realizada con éxito! Gracias por elegir MILEROTICOS.</p>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const contenedor = document.querySelector(".cart-items");
+    const totalElemento = document.querySelector(".total");
+    const form = document.getElementById("checkoutForm");
+    const confirmacion = document.querySelector(".confirmation");
+
+    let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+    function renderCarrito() {
+        contenedor.innerHTML = "";
+
+        if (carrito.length === 0) {
+            contenedor.innerHTML = "<p class='empty'>Tu carrito está vacío 🛒</p>";
+            totalElemento.textContent = "Total: $0";
+            form.style.display = "none";
+            return;
+        }
+
+        carrito.forEach((item, index) => {
+            const div = document.createElement("div");
+            div.classList.add("cart-item");
+            div.innerHTML = `
+                <img src="${item.img}" alt="${item.nombre}">
+                <div class="item-info">
+                    <h3>${item.nombre}</h3>
+                    <p>$${item.precio.toLocaleString()}</p>
+                </div>
+                <button class="remove" data-index="${index}">🗑️</button>
+            `;
+            contenedor.appendChild(div);
+        });
+
+        const total = carrito.reduce((acc, item) => acc + item.precio, 0);
+        totalElemento.textContent = "Total: $" + total.toLocaleString();
+    }
+
+    contenedor.addEventListener("click", (e) => {
+        if (e.target.classList.contains("remove")) {
+            const index = e.target.dataset.index;
+            carrito.splice(index, 1);
+            localStorage.setItem("carrito", JSON.stringify(carrito));
+            renderCarrito();
+        }
+    });
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        // Simula el checkout
+        carrito = [];
+        localStorage.removeItem("carrito");
+        renderCarrito();
+        form.reset();
+        form.style.display = "none";
+        confirmacion.style.display = "block";
+    });
+
+    renderCarrito();
+});
+</script>
+
+</body>
+</html>
